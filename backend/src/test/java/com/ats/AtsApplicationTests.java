@@ -1,0 +1,15 @@
+package com.ats;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
+@SpringBootTest
+@ActiveProfiles("test")
+class AtsApplicationTests {
+
+    @Test
+    void contextLoads() {
+        // Passes when the entire Spring Security + JPA + MVC context wires cleanly.
+    }
+}

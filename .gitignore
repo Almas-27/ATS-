@@ -1,0 +1,30 @@
+# Build outputs
+backend/target/
+frontend/dist/
+frontend/build/
+frontend/node_modules/
+
+# Environment & secrets (NEVER commit real credentials)
+.env
+*.env
+!.env.example
+application-local.yml
+application-local.properties
+
+# Uploaded candidate resumes
+uploads/
+backend/uploads/
+
+# IDE & OS files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/

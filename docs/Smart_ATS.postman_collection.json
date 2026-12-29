@@ -1,0 +1,282 @@
+{
+  "info": {
+    "name": "Smart Recruitment & ATS API",
+    "description": "Complete Postman collection for the Smart Recruitment & Applicant Tracking System (Spring Boot 3 + JWT + MySQL).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Candidate",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Doe\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"StrongPass123\",\n  \"role\": \"CANDIDATE\",\n  \"phone\": \"+91 9876543210\",\n  \"location\": \"Bengaluru\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Recruiter",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Alex Smith\",\n  \"email\": \"alex@acme.com\",\n  \"password\": \"StrongPass123\",\n  \"role\": \"RECRUITER\",\n  \"companyName\": \"Acme Technologies\",\n  \"department\": \"Engineering\",\n  \"designation\": \"Talent Lead\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (saves token automatically)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('token', json.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex@acme.com\",\n  \"password\": \"StrongPass123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Current User (/me)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "Search Jobs",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/jobs?title=Java&employmentType=FULL_TIME&page=0&size=10&sortBy=createdAt&sortDir=desc"
+          }
+        },
+        {
+          "name": "Create Job (Recruiter)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java Full Stack Developer\",\n  \"description\": \"Build Spring Boot REST APIs and React dashboards.\",\n  \"location\": \"Bengaluru\",\n  \"employmentType\": \"FULL_TIME\",\n  \"minExperience\": 0,\n  \"maxExperience\": 3,\n  \"salaryMin\": 600000,\n  \"salaryMax\": 1000000,\n  \"status\": \"OPEN\",\n  \"requiredSkills\": [\n    { \"skillName\": \"Java\", \"required\": true, \"weight\": 3 },\n    { \"skillName\": \"Spring Boot\", \"required\": true, \"weight\": 3 },\n    { \"skillName\": \"MySQL\", \"required\": true, \"weight\": 2 },\n    { \"skillName\": \"React\", \"required\": true, \"weight\": 2 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "My Posted Jobs (Recruiter/Admin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/jobs/mine" }
+        },
+        {
+          "name": "Update Job",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Senior Java Full Stack Developer\",\n  \"description\": \"Updated role description.\",\n  \"location\": \"Remote\",\n  \"employmentType\": \"REMOTE\",\n  \"minExperience\": 2,\n  \"maxExperience\": 5,\n  \"status\": \"OPEN\",\n  \"requiredSkills\": [\n    { \"skillName\": \"Java\", \"required\": true, \"weight\": 3 },\n    { \"skillName\": \"Spring Boot\", \"required\": true, \"weight\": 3 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Job",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/jobs/1" }
+        }
+      ]
+    },
+    {
+      "name": "Candidate & Resumes",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/candidates/me" }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/candidates/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+91 9876543210\",\n  \"location\": \"Bengaluru\",\n  \"headline\": \"Java Full Stack Developer\",\n  \"yearsOfExperience\": 1,\n  \"summary\": \"Hands-on Spring Boot, MySQL, and React developer.\",\n  \"skills\": [\n    { \"skillName\": \"Java\", \"proficiencyLevel\": \"ADVANCED\" },\n    { \"skillName\": \"Spring Boot\", \"proficiencyLevel\": \"INTERMEDIATE\" },\n    { \"skillName\": \"MySQL\", \"proficiencyLevel\": \"INTERMEDIATE\" }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Preview Job Match Score",
+          "request": { "method": "GET", "url": "{{baseUrl}}/candidates/me/match/1" }
+        },
+        {
+          "name": "Upload PDF Resume",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/resumes/upload",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            }
+          }
+        },
+        {
+          "name": "My Resumes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/resumes/mine" }
+        },
+        {
+          "name": "Download Resume",
+          "request": { "method": "GET", "url": "{{baseUrl}}/resumes/1/download" }
+        }
+      ]
+    },
+    {
+      "name": "Applications",
+      "item": [
+        {
+          "name": "Apply for Job (Candidate)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/applications",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobId\": 1,\n  \"coverLetter\": \"Excited to contribute with my Java and React experience.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "My Applications (Candidate)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/applications/mine" }
+        },
+        {
+          "name": "List Applications (Recruiter/Admin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/applications?page=0&size=10&sortBy=matchScore&sortDir=desc" }
+        },
+        {
+          "name": "Update Application Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/applications/1/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHORTLISTED\",\n  \"remarks\": \"Strong Java & Spring Boot skill match.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Application Status History",
+          "request": { "method": "GET", "url": "{{baseUrl}}/applications/1/history" }
+        }
+      ]
+    },
+    {
+      "name": "Interviews",
+      "item": [
+        {
+          "name": "Schedule Interview",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/interviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": 1,\n  \"roundName\": \"Technical Round 1\",\n  \"scheduledAt\": \"2027-01-15T10:30:00\",\n  \"durationMinutes\": 60,\n  \"mode\": \"VIDEO\",\n  \"meetingLink\": \"https://meet.google.com/abc-defg-hij\",\n  \"interviewerName\": \"Priya Nair\",\n  \"interviewerEmail\": \"priya@acme.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Interviews",
+          "request": { "method": "GET", "url": "{{baseUrl}}/interviews" }
+        },
+        {
+          "name": "Update Interview Result",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/interviews/1/result",
+            "body": { "mode": "raw", "raw": "{ \"result\": \"PASSED\" }" }
+          }
+        },
+        {
+          "name": "Add Interview Feedback",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/interviews/1/feedback",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicalScore\": 5,\n  \"communicationScore\": 4,\n  \"problemSolvingScore\": 4,\n  \"overallRating\": 4,\n  \"strengths\": \"Strong Spring Boot fundamentals and clean SQL knowledge.\",\n  \"concerns\": \"Needs more Docker hands-on practice.\",\n  \"recommendation\": \"HIRE\",\n  \"comments\": \"Recommend moving to final round.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Admin",
+      "item": [
+        {
+          "name": "Dashboard Stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/stats" }
+        },
+        {
+          "name": "Admin List Users",
+          "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" }
+        },
+        {
+          "name": "Admin Toggle User Active",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/admin/users/2/status?active=false" }
+        }
+      ]
+    }
+  ]
+}
